@@ -1,52 +1,67 @@
-# 🚧 Work in progress – not complete yet.
-# Project TODOs 
-
-- [ ] Add JWT-based authentication
-- [ ] Write tests
-- [ ] Add frontend
-
 # twitter-clone-api
 
-`twitter-api` is a comprehensive backend API designed to facilitate social media interactions within a Twitter-like clone. Built using **Spring Boot**, it provides a **scalable**, **secure**, and **maintainable** platform to manage users, tweets, comments, likes, retweets, and roles.
+A small Twitter-like app: a REST API built with Spring Boot and a single-page frontend served by the same application.
 
----
+## Features
 
-## 🚀 Overview
+- Register and log in with JWT authentication
+- Feed with everyone's tweets, newest first
+- Tweet, like, retweet and comment
 
-This project streamlines the development of core social media functionality by offering an extensible API focused on:
+## Tech Stack
 
-- **Security**
-- **Scalability**
-- **User engagement**
+Java 17, Spring Boot, Spring Security (JWT), Spring Data JPA, PostgreSQL, Maven, plain HTML/CSS/JavaScript
 
----
+## Getting Started
 
-## 🔍 Why twitter-api?
+You need Java 17, Maven and a running PostgreSQL.
 
-Key features include:
+1. Create the database:
+   ```sql
+   CREATE DATABASE twitter_clone_api_db;
+   ```
+2. Put your database password in `application-local.properties` in the project root (ignored by git), or set `DB_PASSWORD`:
+   ```properties
+   spring.datasource.password=your-password
+   ```
+   The username is `postgres`; change it in `src/main/resources/application.properties` if needed.
+3. Start the application:
+   ```bash
+   mvn spring-boot:run
+   ```
+4. Open http://localhost:9000
 
-- 🛠️ **API Endpoints**  
-  Provides RESTful routes for user registration, tweeting, commenting, liking, retweeting, and deletion.
+Set the `JWT_SECRET` environment variable (at least 32 characters) to keep users logged in across restarts. Without it, a random key is generated on every start. Tokens expire after 24 hours.
 
-- 🔐 **Security & Roles**  
-  Implements role-based access control (RBAC) and secure authentication workflows using Spring Security and JWT.
+## API
 
-- 💾 **Data Management**  
-  Uses Spring Data JPA with a PostgreSQL database for robust and consistent data persistence.
+Every endpoint except `/register` and `/login` needs the header `Authorization: Bearer <token>`.
 
-- 🚀 **Scalable Architecture**  
-  Modular project structure with clear separation of concerns to ensure easy extension and maintainability.
+| Method | Path | Description |
+|---|---|---|
+| POST | `/register` | Create an account (`username`, `email`, `password`) |
+| POST | `/login` | Returns a token. Send the email in the `username` field |
+| GET | `/me` | Current user's id and email |
+| GET | `/tweet` | Feed with likes, retweets and comments |
+| POST | `/tweet` | Create a tweet (`content`) |
+| GET | `/tweet/findById/{id}` | Get one tweet |
+| GET | `/tweet/findByUserId/{userId}` | Get a user's tweets |
+| PATCH | `/tweet/{id}` | Update your tweet (`content`) |
+| DELETE | `/tweet/{id}` | Delete your tweet |
+| POST | `/comment` | Add a comment (`content`, `tweetId`) |
+| PUT | `/comment/{id}` | Update your comment (`content`) |
+| DELETE | `/comment/{id}` | Delete a comment (comment or tweet owner) |
+| POST | `/like` | Like a tweet (`tweetId`) |
+| POST | `/dislike` | Remove a like (`tweetId`) |
+| POST | `/retweet` | Retweet (`tweetId`) |
+| DELETE | `/retweet/{id}` | Remove your retweet |
 
-- 🎯 **User Engagement**  
-  Supports interactive features that promote active participation and richer user experiences.
+A Postman collection is included: `twitter-clone-api.postman_collection.json`.
 
----
+## Tests
 
-## 🧰 Tech Stack
+```bash
+mvn test
+```
 
-- **Backend Framework**: Spring Boot  
-- **Database**: PostgreSQL  
-- **ORM**: Spring Data JPA  
-- **Security**: Spring Security + JWT  
-- **Build Tool**: Maven
-
+The unit tests use mocks. The application context test needs the database to be running.

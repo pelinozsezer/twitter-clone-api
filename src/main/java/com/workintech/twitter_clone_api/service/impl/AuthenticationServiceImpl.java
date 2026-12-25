@@ -29,6 +29,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new IllegalArgumentException("User already exists with email: " + email);
         }
 
+        if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException("Username is already taken: " + username);
+        }
+
         Role userRole = roleRepository.findByAuthority("USER")
                 .orElseThrow(() -> new RuntimeException("Default role USER not found"));
 

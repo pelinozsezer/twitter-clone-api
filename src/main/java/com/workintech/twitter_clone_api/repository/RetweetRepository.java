@@ -9,5 +9,7 @@ import java.util.Optional;
 
 public interface RetweetRepository extends JpaRepository<Retweet, Integer> {
     boolean existsByUserAndTweet(User user, Tweet tweet);
+    long countByTweet(Tweet tweet);
+    void deleteByTweet(Tweet tweet);
     Optional<Retweet> findByUserAndTweet(User user, Tweet tweet);
 }

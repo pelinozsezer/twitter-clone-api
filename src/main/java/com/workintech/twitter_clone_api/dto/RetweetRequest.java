@@ -8,8 +8,5 @@ import lombok.Data;
 public class RetweetRequest {
 
     @NotNull
-    private Integer userId;
-
-    @NotNull
     private Integer tweetId;
 }

@@ -1,4 +1,6 @@
 package com.workintech.twitter_clone_api.entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,6 +18,9 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "users")
+// getUsername() returns the email, so it must never be serialized
+@JsonIgnoreProperties({"username", "roles", "authorities", "enabled",
+        "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
 public class User implements UserDetails {
 
     @Id
@@ -28,11 +33,13 @@ public class User implements UserDetails {
 
     @NotBlank
     @Email
+    @JsonIgnore
     @Column(nullable = false, unique = true)
     private String email;
 
     @NotBlank
     @Column(nullable = false)
+    @JsonIgnore
     private String password;
 
     @ManyToMany(fetch = FetchType.EAGER)
@@ -45,7 +52,12 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        return email; // authentication.name artık email olur
+        return email; // authentication.name is now the email
+    }
+
+    // The public name chosen at registration
+    public String getHandle() {
+        return username;
     }
 
     // UserDetails interface methods

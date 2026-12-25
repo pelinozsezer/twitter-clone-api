@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Twitter Clone</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px 16px;
+               color: #1f2937; background: linear-gradient(160deg, #e0f2fe, #f5f3ff) fixed; min-height: 100vh;
+               box-sizing: border-box; }
+        h1 { text-align: center; color: #2563eb; margin-top: 0; }
+        h2 { margin-top: 0; font-size: 1.1rem; }
+        form, li, .bar { background: white; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+                         box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1); }
+        input, textarea, button { font: inherit; box-sizing: border-box; }
+        input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #dbe3f0;
+                          border-radius: 10px; }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: transparent; }
+        button { padding: 8px 20px; border: 0; border-radius: 999px; cursor: pointer; color: white;
+                 background: linear-gradient(90deg, #2563eb, #7c3aed); }
+        button:hover { filter: brightness(1.1); }
+        .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        ul { list-style: none; padding: 0; }
+        li { overflow-wrap: anywhere; border-left: 4px solid #7c3aed; }
+        li p { white-space: pre-wrap; margin: 8px 0 12px; }
+        .actions, .comment, .reply { display: flex; align-items: center; gap: 8px; }
+        .comment { justify-content: space-between; margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+                   background: #f5f7ff; }
+        .comment span { min-width: 0; }
+        .reply { margin: 10px 0 0; padding: 0; box-shadow: none; }
+        .reply input { margin: 0; }
+        .reply button { flex-shrink: 0; }
+        button.active { padding: 4px 14px; }
+        button.light { padding: 4px 14px; color: #4b5563; background: #eef2ff; }
+        button.danger { padding: 4px 14px; color: #be123c; background: #ffe4e6; }
+        #message { text-align: center; color: #be123c; }
+    </style>
+</head>
+<body>
+<h1>Twitter Clone</h1>
+<p id="message"></p>
+
+<div id="auth">
+    <form id="loginForm">
+        <h2>Login</h2>
+        <input name="username" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Login</button>
+    </form>
+    <form id="registerForm">
+        <h2>Register</h2>
+        <input name="username" placeholder="Username" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Register</button>
+    </form>
+</div>
+
+<div id="app" hidden>
+    <div class="bar"><strong id="email"></strong> <button id="logout" class="light">Logout</button></div>
+    <form id="tweetForm">
+        <textarea name="content" maxlength="240" placeholder="What's happening?" required></textarea>
+        <button>Tweet</button>
+    </form>
+    <ul id="tweets"></ul>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let user;
+
+    async function api(path, method = 'GET', body) {
+        const headers = {'Content-Type': 'application/json'};
+        const token = localStorage.getItem('token');
+        if (token) headers.Authorization = 'Bearer ' + token;
+
+        const response = await fetch(path, {method, headers, body: body && JSON.stringify(body)});
+        const text = await response.text();
+        if (!response.ok) {
+            // Expired or invalid token: go back to the login screen
+            if (response.status === 401 && token) logout();
+            throw new Error(text || 'Request failed: ' + response.status);
+        }
+        return text;
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        $('auth').hidden = false;
+        $('app').hidden = true;
+    }
+
+    async function showApp() {
+        user = JSON.parse(await api('/me'));
+        $('email').textContent = user.email;
+        $('auth').hidden = true;
+        $('app').hidden = false;
+        await loadTweets();
+    }
+
+    // Creates an element; textContent adds text safely (no HTML injection)
+    function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    // A button that calls the API and then redraws the feed
+    function actionButton(text, className, action) {
+        const button = el('button', text, className);
+        button.type = 'button';
+        button.onclick = () => run(async () => {
+            await action();
+            await loadTweets();
+        });
+        return button;
+    }
+
+    function commentRow(tweet, comment) {
+        const row = el('div', undefined, 'comment');
+        const text = el('span');
+        text.append(el('strong', '@' + comment.author + ' '), comment.content);
+        row.append(text);
+        // Both the comment owner and the tweet owner can delete a comment
+        if (comment.userId === user.id || tweet.userId === user.id) {
+            row.append(actionButton('\u00d7', 'danger', () => api('/comment/' + comment.id, 'DELETE')));
+        }
+        return row;
+    }
+
+    function commentForm(tweet) {
+        const form = el('form', undefined, 'reply');
+        const input = el('input');
+        input.placeholder = 'Write a comment';
+        input.maxLength = 240;
+        input.required = true;
+        form.append(input, el('button', 'Reply'));
+        form.onsubmit = event => {
+            event.preventDefault();
+            run(async () => {
+                await api('/comment', 'POST', {content: input.value, tweetId: tweet.id});
+                await loadTweets();
+            });
+        };
+        return form;
+    }
+
+    function tweetCard(tweet) {
+        const body = {tweetId: tweet.id};
+        const actions = el('div', undefined, 'actions');
+        actions.append(
+            actionButton('\u2665 ' + tweet.likeCount, tweet.liked ? 'active' : 'light',
+                () => api(tweet.liked ? '/dislike' : '/like', 'POST', body)),
+            actionButton('\u21bb ' + tweet.retweetCount, tweet.myRetweetId ? 'active' : 'light',
+                () => tweet.myRetweetId
+                    ? api('/retweet/' + tweet.myRetweetId, 'DELETE')
+                    : api('/retweet', 'POST', body)));
+        if (tweet.userId === user.id) {
+            actions.append(actionButton('Delete', 'danger', () => api('/tweet/' + tweet.id, 'DELETE')));
+        }
+
+        const item = el('li');
+        item.append(
+            el('strong', '@' + tweet.author),
+            el('p', tweet.content),
+            actions,
+            ...tweet.comments.map(comment => commentRow(tweet, comment)),
+            commentForm(tweet));
+        return item;
+    }
+
+    async function loadTweets() {
+        const tweets = JSON.parse(await api('/tweet'));
+        $('tweets').replaceChildren(...tweets.map(tweetCard));
+    }
+
+    async function run(action) {
+        $('message').textContent = '';
+        try {
+            await action();
+        } catch (error) {
+            $('message').textContent = error.message;
+        }
+    }
+
+    function onSubmit(formId, action) {
+        $(formId).onsubmit = event => {
+            event.preventDefault();
+            const form = event.target;
+            run(async () => {
+                await action(Object.fromEntries(new FormData(form)));
+                form.reset();
+            });
+        };
+    }
+
+    onSubmit('loginForm', async data => {
+        localStorage.setItem('token', await api('/login', 'POST', data));
+        await showApp();
+    });
+
+    onSubmit('registerForm', async data => {
+        await api('/register', 'POST', data);
+        $('message').textContent = 'Registered. You can log in now.';
+    });
+
+    onSubmit('tweetForm', async data => {
+        await api('/tweet', 'POST', {content: data.content});
+        await loadTweets();
+    });
+
+    $('logout').onclick = logout;
+
+    if (localStorage.getItem('token')) run(showApp);
+</script>
+</body>
+</html>

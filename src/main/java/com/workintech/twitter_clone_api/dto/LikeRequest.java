@@ -6,8 +6,5 @@ import lombok.Data;
 @Data
 public class LikeRequest {
     @NotNull
-    private Integer userId;
-
-    @NotNull
     private Integer tweetId;
 }

@@ -9,7 +9,6 @@ import com.workintech.twitter_clone_api.exception.ResourceNotFoundException;
 import com.workintech.twitter_clone_api.exception.UnauthorizedActionException;
 import com.workintech.twitter_clone_api.repository.CommentRepository;
 import com.workintech.twitter_clone_api.repository.TweetRepository;
-import com.workintech.twitter_clone_api.repository.UserRepository;
 import com.workintech.twitter_clone_api.service.CommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,14 +18,10 @@ import org.springframework.stereotype.Service;
 public class CommentServiceImpl implements CommentService {
 
     private final CommentRepository commentRepository;
-    private final UserRepository userRepository;
     private final TweetRepository tweetRepository;
 
     @Override
-    public Comment createComment(CommentRequest commentRequest) {
-        User user = userRepository.findById(commentRequest.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + commentRequest.getUserId()));
-
+    public Comment createComment(CommentRequest commentRequest, User user) {
         Tweet tweet = tweetRepository.findById(commentRequest.getTweetId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tweet not found with ID: " + commentRequest.getTweetId()));
 
@@ -44,7 +39,7 @@ public class CommentServiceImpl implements CommentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + commentId));
 
         if (!comment.getUser().getUsername().equals(username)) {
-            throw new SecurityException("You are not allowed to update this comment.");
+            throw new UnauthorizedActionException("You are not allowed to update this comment.");
         }
 
         comment.setContent(updateRequest.getContent());
@@ -62,7 +57,7 @@ public class CommentServiceImpl implements CommentService {
         boolean isTweetOwner = comment.getTweet().getUser().getUsername().equals(username);
 
         if (!isCommentOwner && !isTweetOwner) {
-            throw new SecurityException("You are not allowed to delete this comment.");
+            throw new UnauthorizedActionException("You are not allowed to delete this comment.");
         }
 
         commentRepository.delete(comment);

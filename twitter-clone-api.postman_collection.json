@@ -103,34 +103,94 @@
 					"response": []
 				},
 				{
-					"name": "Creating and saving a tweet to the database.",
+					"name": "login testuser1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('token1', pm.response.text());"
+								]
+							}
+						}
+					],
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test1@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
 						"method": "POST",
 						"header": [],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "http://localhost:9000/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"login"
+							]
+						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"content\": \"My first tweet!\",\n  \"userId\": 1\n}\n",
+							"raw": "{\n  \"username\": \"test1@example.com\",\n  \"password\": \"123456\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
 								}
 							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "login testuser2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('token2', pm.response.text());"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"auth": {
+							"type": "noauth"
 						},
+						"url": {
+							"raw": "http://localhost:9000/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"test2@example.com\",\n  \"password\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Creating and saving a tweet to the database.",
+					"request": {
+						"method": "POST",
+						"header": [],
 						"url": {
 							"raw": "http://localhost:9000/tweet",
 							"protocol": "http",
@@ -141,6 +201,63 @@
 							"path": [
 								"tweet"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"My first tweet!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create a second tweet.",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9000/tweet",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"tweet"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"My second tweet!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
@@ -148,9 +265,6 @@
 				{
 					"name": "Retrieve all tweets of a user.",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -164,6 +278,16 @@
 								"tweet",
 								"findByUserId",
 								"1"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
 							]
 						}
 					},
@@ -185,6 +309,25 @@
 								"tweet",
 								"1"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Updated tweet!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
@@ -192,21 +335,6 @@
 				{
 					"name": "Deletes the tweet with the given ID. Only the tweet owner is allowed to delete it.",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test1@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
 						"method": "DELETE",
 						"header": [],
 						"url": {
@@ -220,12 +348,22 @@
 								"tweet",
 								"1"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/tweet[POST]](http://localhost:3000/tweet[POST]) => Tweet oluşturma ve veritabanına kaydetme. Tweet'in hangi kullanıcıya ait olduğu mutlaka tutulmalıdır. Anonym tweetler olmamalıdır.\n    \n2. [http://localhost:3000/tweet/findByUserId[GET]](http://localhost:3000/tweet/findByUserId[GET]) => Bir kullanıcının tüm tweetlerini getirmelidir.\n    \n3. [http://localhost:3000/tweet/findById[GET]](http://localhost:3000/tweet/findById[GET]) => Bir tweet için tüm bilgilerini getirmelidir.\n    \n4. [http://localhost:3000/tweet/:id[PUT]](http://localhost:3000/tweet/:id[PUT]) => Bir tweet üzerinde değiştirelecek kısımları update etmek için kullanılmalıdır.\n    \n5. [http://localhost:3000/tweet/:id[DELETE]](http://localhost:3000/tweet/:id[DELETE]) => Id bilgisi verilen tweeti silmek için kullanılır.(Sadece tweet sahibi ilgili tweeti silebilimelidir.)"
+			"description": "1. `POST /tweet`: Create a tweet and save it. Every tweet belongs to a user.\n2. `GET /tweet/findByUserId/{userId}`: Get all tweets of a user.\n3. `GET /tweet/findById/{id}`: Get the details of a tweet.\n4. `PATCH /tweet/{id}`: Update your tweet.\n5. `DELETE /tweet/{id}`: Delete your tweet."
 		},
 		{
 			"name": "MEDIUM",
@@ -233,40 +371,46 @@
 				{
 					"name": "Comment on a tweet.",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9000/comment",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"comment"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token2}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Nice tweet!\",\n  \"tweetId\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
 					},
 					"response": []
 				},
 				{
 					"name": "Update a comment made on a tweet.",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test2@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
 						"method": "PUT",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"content\": \"Updated comment by the original user!\"\n}\n",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
 							"raw": "http://localhost:9000/comment/1",
 							"protocol": "http",
@@ -278,6 +422,25 @@
 								"comment",
 								"1"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token2}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Updated comment by the original user!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
@@ -285,21 +448,6 @@
 				{
 					"name": "Delete a comment. Only by comment and tweet owner.",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test2@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
 						"method": "DELETE",
 						"header": [],
 						"url": {
@@ -313,6 +461,16 @@
 								"comment",
 								"1"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token2}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"response": []
@@ -322,15 +480,6 @@
 					"request": {
 						"method": "POST",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"userId\": 1,\n  \"tweetId\": 2\n}\n",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
 							"raw": "http://localhost:9000/like",
 							"protocol": "http",
@@ -341,6 +490,25 @@
 							"path": [
 								"like"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tweetId\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
@@ -350,15 +518,6 @@
 					"request": {
 						"method": "POST",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"userId\": 1,\n  \"tweetId\": 2\n}\n",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
 							"raw": "http://localhost:9000/dislike",
 							"protocol": "http",
@@ -369,12 +528,31 @@
 							"path": [
 								"dislike"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tweetId\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/comment/[POST]](http://localhost:3000/comment/[POST]) => Bir tweete bir kullanıcı tarafından yorum yazılmasını sağlar.\n    \n2. [http://localhost:3000/comment/:id[PUT]](http://localhost:3000/comment/:id[PUT]) => Bir tweete bir kullanıcı tarafından yapılan yorumun update edilmesine olanak sağlar.\n    \n3. [http://localhost:3000/comment/:id[DELETE]](http://localhost:3000/comment/:id[DELETE]) => Bir tweete bir kullanıcı tarafından yapılan yorumun silinmesini sağlar(Sadece tweet sahibi veya yorum sahibi ilgili yorumu silebilmelidir).\n    \n4. [http://localhost:3000/like/[POST]](http://localhost:3000/like/[POST]) => Bir tweete bir kullanıcı tarafından like atılmasını sağlar.\n    \n5. [http://localhost:3000/dislike/[POST]](http://localhost:3000/dislike/[POST]) => Bir tweete bir kullanıcı tarafından like atıldıysa bunun silinmesini sağlar."
+			"description": "1. `POST /comment`: Comment on a tweet.\n2. `PUT /comment/{id}`: Update your comment.\n3. `DELETE /comment/{id}`: Delete a comment (comment or tweet owner).\n4. `POST /like`: Like a tweet.\n5. `POST /dislike`: Remove your like."
 		},
 		{
 			"name": "HARD",
@@ -382,42 +560,37 @@
 				{
 					"name": "retweet",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test1@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
 						"method": "POST",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"userId\": 1,\n  \"tweetId\": 2\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9000/retweet\n",
+							"raw": "http://localhost:9000/retweet",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "9000",
 							"path": [
-								"retweet\n"
+								"retweet"
 							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tweetId\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
 					},
 					"response": []
@@ -425,48 +598,35 @@
 				{
 					"name": "Delete a retweet.",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "test1@example.com",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "123456",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
+						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"userId\": 1,\n  \"tweetId\": 2\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:9000/retweet\n",
+							"raw": "http://localhost:9000/retweet/1",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "9000",
 							"path": [
-								"retweet\n"
+								"retweet",
+								"1"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token1}}",
+									"type": "string"
+								}
 							]
 						}
 					},
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/retweet/[POST]](http://localhost:3000/retweet/[POST]) => Bir tweetin bir kullanıcı tarafından retweet edilmesini sağlar.(Twitter üzerinden retweet özelliğini test ediniz.)\n    \n2. [http://localhost:3000/retweet/:id[DELETE]](http://localhost:3000/retweet/:id[DELETE]) => Retweet edilmiş bir tweetin silinmesi sağlanmalıdır."
+			"description": "1. `POST /retweet`: Retweet a tweet.\n2. `DELETE /retweet/{id}`: Remove your retweet."
 		}
 	]
 }
