@@ -20,10 +20,18 @@
         button { padding: 8px 20px; border: 0; border-radius: 999px; cursor: pointer; color: white;
                  background: linear-gradient(90deg, #2563eb, #7c3aed); }
         button:hover { filter: brightness(1.1); }
-        .bar, li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         ul { list-style: none; padding: 0; }
         li { overflow-wrap: anywhere; border-left: 4px solid #7c3aed; }
-        li span { min-width: 0; white-space: pre-wrap; }
+        li p { white-space: pre-wrap; margin: 8px 0 12px; }
+        .actions, .comment, .reply { display: flex; align-items: center; gap: 8px; }
+        .comment { justify-content: space-between; margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+                   background: #f5f7ff; }
+        .comment span { min-width: 0; }
+        .reply { margin: 10px 0 0; padding: 0; box-shadow: none; }
+        .reply input { margin: 0; }
+        .reply button { flex-shrink: 0; }
+        button.active { padding: 4px 14px; }
         button.light { padding: 4px 14px; color: #4b5563; background: #eef2ff; }
         button.danger { padding: 4px 14px; color: #be123c; background: #ffe4e6; }
         #message { text-align: center; color: #be123c; }
@@ -91,22 +99,83 @@
         await loadTweets();
     }
 
-    async function loadTweets() {
-        const tweets = JSON.parse(await api('/tweet/findByUserId/' + user.id));
-        $('tweets').replaceChildren(...tweets.reverse().map(tweet => {
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            button.textContent = 'Delete';
-            button.className = 'danger';
-            const content = document.createElement('span');
-            content.textContent = tweet.content;
-            button.onclick = () => run(async () => {
-                await api('/tweet/' + tweet.id, 'DELETE');
+    // Creates an element; textContent adds text safely (no HTML injection)
+    function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    // A button that calls the API and then redraws the feed
+    function actionButton(text, className, action) {
+        const button = el('button', text, className);
+        button.type = 'button';
+        button.onclick = () => run(async () => {
+            await action();
+            await loadTweets();
+        });
+        return button;
+    }
+
+    const shortName = email => '@' + email.split('@')[0];
+
+    function commentRow(tweet, comment) {
+        const row = el('div', undefined, 'comment');
+        const text = el('span');
+        text.append(el('strong', shortName(comment.author) + ' '), comment.content);
+        row.append(text);
+        // Both the comment owner and the tweet owner can delete a comment
+        if (comment.userId === user.id || tweet.userId === user.id) {
+            row.append(actionButton('\u00d7', 'danger', () => api('/comment/' + comment.id, 'DELETE')));
+        }
+        return row;
+    }
+
+    function commentForm(tweet) {
+        const form = el('form', undefined, 'reply');
+        const input = el('input');
+        input.placeholder = 'Write a comment';
+        input.maxLength = 240;
+        input.required = true;
+        form.append(input, el('button', 'Reply'));
+        form.onsubmit = event => {
+            event.preventDefault();
+            run(async () => {
+                await api('/comment', 'POST', {content: input.value, userId: user.id, tweetId: tweet.id});
                 await loadTweets();
             });
-            item.append(content, button); // textContent adds text safely (no HTML injection)
-            return item;
-        }));
+        };
+        return form;
+    }
+
+    function tweetCard(tweet) {
+        const body = {userId: user.id, tweetId: tweet.id};
+        const actions = el('div', undefined, 'actions');
+        actions.append(
+            actionButton('\u2665 ' + tweet.likeCount, tweet.liked ? 'active' : 'light',
+                () => api(tweet.liked ? '/dislike' : '/like', 'POST', body)),
+            actionButton('\u21bb ' + tweet.retweetCount, tweet.myRetweetId ? 'active' : 'light',
+                () => tweet.myRetweetId
+                    ? api('/retweet/' + tweet.myRetweetId, 'DELETE')
+                    : api('/retweet', 'POST', body)));
+        if (tweet.userId === user.id) {
+            actions.append(actionButton('Delete', 'danger', () => api('/tweet/' + tweet.id, 'DELETE')));
+        }
+
+        const item = el('li');
+        item.append(
+            el('strong', shortName(tweet.author)),
+            el('p', tweet.content),
+            actions,
+            ...tweet.comments.map(comment => commentRow(tweet, comment)),
+            commentForm(tweet));
+        return item;
+    }
+
+    async function loadTweets() {
+        const tweets = JSON.parse(await api('/tweet'));
+        $('tweets').replaceChildren(...tweets.map(tweetCard));
     }
 
     async function run(action) {

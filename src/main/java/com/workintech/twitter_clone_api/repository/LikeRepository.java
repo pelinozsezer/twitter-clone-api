@@ -9,5 +9,7 @@ import java.util.Optional;
 
 public interface LikeRepository extends JpaRepository<Like, Integer> {
     boolean existsByUserAndTweet(User user, Tweet tweet);
+    long countByTweet(Tweet tweet);
+    void deleteByTweet(Tweet tweet);
     Optional<Like> findByUserAndTweet(User user, Tweet tweet);
 }
