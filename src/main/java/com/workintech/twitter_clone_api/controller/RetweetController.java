@@ -1,5 +1,7 @@
 package com.workintech.twitter_clone_api.controller;
 
+import com.workintech.twitter_clone_api.entity.User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.workintech.twitter_clone_api.dto.RetweetRequest;
 import com.workintech.twitter_clone_api.entity.Retweet;
 import com.workintech.twitter_clone_api.service.RetweetService;
@@ -17,8 +19,9 @@ public class RetweetController {
     private final RetweetService retweetService;
 
     @PostMapping
-    public ResponseEntity<Retweet> retweet(@Valid @RequestBody RetweetRequest request) {
-        Retweet createdRetweet = retweetService.retweet(request);
+    public ResponseEntity<Retweet> retweet(@Valid @RequestBody RetweetRequest request,
+                                           @AuthenticationPrincipal User user) {
+        Retweet createdRetweet = retweetService.retweet(request, user);
         return ResponseEntity.status(201).body(createdRetweet);
     }
 

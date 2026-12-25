@@ -1,5 +1,7 @@
 package com.workintech.twitter_clone_api.controller;
 
+import com.workintech.twitter_clone_api.entity.User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.workintech.twitter_clone_api.dto.CommentRequest;
 import com.workintech.twitter_clone_api.dto.CommentUpdateRequest;
 import com.workintech.twitter_clone_api.entity.Comment;
@@ -18,8 +20,9 @@ public class CommentController {
     private final CommentService commentService;
 
     @PostMapping
-    public ResponseEntity<Comment> createComment(@Valid @RequestBody CommentRequest commentRequest) {
-        Comment createdComment = commentService.createComment(commentRequest);
+    public ResponseEntity<Comment> createComment(@Valid @RequestBody CommentRequest commentRequest,
+                                                 @AuthenticationPrincipal User user) {
+        Comment createdComment = commentService.createComment(commentRequest, user);
         return ResponseEntity.status(201).body(createdComment);
     }
 

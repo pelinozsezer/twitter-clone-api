@@ -8,7 +8,6 @@ import com.workintech.twitter_clone_api.exception.AlreadyExistsException;
 import com.workintech.twitter_clone_api.exception.ResourceNotFoundException;
 import com.workintech.twitter_clone_api.repository.LikeRepository;
 import com.workintech.twitter_clone_api.repository.TweetRepository;
-import com.workintech.twitter_clone_api.repository.UserRepository;
 import com.workintech.twitter_clone_api.service.LikeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,12 +18,9 @@ public class LikeServiceImpl implements LikeService {
 
     private final LikeRepository likeRepository;
     private final TweetRepository tweetRepository;
-    private final UserRepository userRepository;
 
     @Override
-    public Like likeTweet(LikeRequest likeRequest) {
-        User user = userRepository.findById(likeRequest.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + likeRequest.getUserId()));
+    public Like likeTweet(LikeRequest likeRequest, User user) {
         Tweet tweet = tweetRepository.findById(likeRequest.getTweetId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tweet not found with id: " + likeRequest.getTweetId()));
 
@@ -41,10 +37,7 @@ public class LikeServiceImpl implements LikeService {
     }
 
     @Override
-    public void dislikeTweet(LikeRequest request) {
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.getUserId()));
-
+    public void dislikeTweet(LikeRequest request, User user) {
         Tweet tweet = tweetRepository.findById(request.getTweetId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tweet not found with id: " + request.getTweetId()));
 

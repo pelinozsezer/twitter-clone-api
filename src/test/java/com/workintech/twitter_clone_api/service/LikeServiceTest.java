@@ -6,7 +6,6 @@ import com.workintech.twitter_clone_api.entity.User;
 import com.workintech.twitter_clone_api.exception.AlreadyExistsException;
 import com.workintech.twitter_clone_api.repository.LikeRepository;
 import com.workintech.twitter_clone_api.repository.TweetRepository;
-import com.workintech.twitter_clone_api.repository.UserRepository;
 import com.workintech.twitter_clone_api.service.impl.LikeServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,8 +28,6 @@ class LikeServiceTest {
     private LikeRepository likeRepository;
     @Mock
     private TweetRepository tweetRepository;
-    @Mock
-    private UserRepository userRepository;
     @InjectMocks
     private LikeServiceImpl likeService;
 
@@ -38,15 +35,13 @@ class LikeServiceTest {
     void cannotLikeTheSameTweetTwice() {
         User user = new User();
         Tweet tweet = new Tweet();
-        when(userRepository.findById(1)).thenReturn(Optional.of(user));
         when(tweetRepository.findById(2)).thenReturn(Optional.of(tweet));
         when(likeRepository.existsByUserAndTweet(user, tweet)).thenReturn(true);
 
         LikeRequest request = new LikeRequest();
-        request.setUserId(1);
         request.setTweetId(2);
 
-        assertThrows(AlreadyExistsException.class, () -> likeService.likeTweet(request));
+        assertThrows(AlreadyExistsException.class, () -> likeService.likeTweet(request, user));
         verify(likeRepository, never()).save(any());
     }
 }

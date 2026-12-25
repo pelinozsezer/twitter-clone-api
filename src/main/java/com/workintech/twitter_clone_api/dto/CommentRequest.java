@@ -13,8 +13,5 @@ public class CommentRequest {
     private String content;
 
     @NotNull
-    private Integer userId;
-
-    @NotNull
     private Integer tweetId;
 }

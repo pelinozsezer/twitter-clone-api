@@ -118,12 +118,10 @@
         return button;
     }
 
-    const shortName = email => '@' + email.split('@')[0];
-
     function commentRow(tweet, comment) {
         const row = el('div', undefined, 'comment');
         const text = el('span');
-        text.append(el('strong', shortName(comment.author) + ' '), comment.content);
+        text.append(el('strong', '@' + comment.author + ' '), comment.content);
         row.append(text);
         // Both the comment owner and the tweet owner can delete a comment
         if (comment.userId === user.id || tweet.userId === user.id) {
@@ -142,7 +140,7 @@
         form.onsubmit = event => {
             event.preventDefault();
             run(async () => {
-                await api('/comment', 'POST', {content: input.value, userId: user.id, tweetId: tweet.id});
+                await api('/comment', 'POST', {content: input.value, tweetId: tweet.id});
                 await loadTweets();
             });
         };
@@ -150,7 +148,7 @@
     }
 
     function tweetCard(tweet) {
-        const body = {userId: user.id, tweetId: tweet.id};
+        const body = {tweetId: tweet.id};
         const actions = el('div', undefined, 'actions');
         actions.append(
             actionButton('\u2665 ' + tweet.likeCount, tweet.liked ? 'active' : 'light',
@@ -165,7 +163,7 @@
 
         const item = el('li');
         item.append(
-            el('strong', shortName(tweet.author)),
+            el('strong', '@' + tweet.author),
             el('p', tweet.content),
             actions,
             ...tweet.comments.map(comment => commentRow(tweet, comment)),
@@ -209,7 +207,7 @@
     });
 
     onSubmit('tweetForm', async data => {
-        await api('/tweet', 'POST', {content: data.content, userId: user.id});
+        await api('/tweet', 'POST', {content: data.content});
         await loadTweets();
     });
 

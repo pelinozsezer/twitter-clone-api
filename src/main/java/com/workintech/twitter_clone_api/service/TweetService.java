@@ -9,7 +9,7 @@ import com.workintech.twitter_clone_api.entity.User;
 import java.util.List;
 
 public interface TweetService {
-    Tweet createTweet(TweetRequest tweetRequest);
+    Tweet createTweet(TweetRequest tweetRequest, User currentUser);
     List<TweetResponse> getFeed(User currentUser);
     List<Tweet> getTweetsByUserId(Integer userId);
     Tweet getTweetById(Integer id);

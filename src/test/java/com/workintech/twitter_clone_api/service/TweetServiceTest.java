@@ -6,7 +6,6 @@ import com.workintech.twitter_clone_api.repository.CommentRepository;
 import com.workintech.twitter_clone_api.repository.LikeRepository;
 import com.workintech.twitter_clone_api.repository.RetweetRepository;
 import com.workintech.twitter_clone_api.repository.TweetRepository;
-import com.workintech.twitter_clone_api.repository.UserRepository;
 import com.workintech.twitter_clone_api.service.impl.TweetServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,8 +25,6 @@ class TweetServiceTest {
 
     @Mock
     private TweetRepository tweetRepository;
-    @Mock
-    private UserRepository userRepository;
     @Mock
     private CommentRepository commentRepository;
     @Mock

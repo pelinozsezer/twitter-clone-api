@@ -33,10 +33,7 @@ public class TweetServiceImpl implements TweetService {
     private final RetweetRepository retweetRepository;
 
     @Override
-    public Tweet createTweet(TweetRequest tweetRequest) {
-        User user = userRepository.findById(tweetRequest.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + tweetRequest.getUserId()));
-
+    public Tweet createTweet(TweetRequest tweetRequest, User user) {
         Tweet tweet = new Tweet();
         tweet.setContent(tweetRequest.getContent());
         tweet.setUser(user);
@@ -54,14 +51,14 @@ public class TweetServiceImpl implements TweetService {
     private TweetResponse toResponse(Tweet tweet, User currentUser) {
         List<CommentResponse> comments = commentRepository.findByTweetOrderById(tweet).stream()
                 .map(comment -> new CommentResponse(comment.getId(), comment.getContent(),
-                        comment.getUser().getId(), comment.getUser().getUsername()))
+                        comment.getUser().getId(), comment.getUser().getHandle()))
                 .toList();
 
         return new TweetResponse(
                 tweet.getId(),
                 tweet.getContent(),
                 tweet.getUser().getId(),
-                tweet.getUser().getUsername(),
+                tweet.getUser().getHandle(),
                 likeRepository.countByTweet(tweet),
                 likeRepository.existsByUserAndTweet(currentUser, tweet),
                 retweetRepository.countByTweet(tweet),

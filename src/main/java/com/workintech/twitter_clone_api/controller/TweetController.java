@@ -25,8 +25,9 @@ public class TweetController {
     private final TweetService tweetService;
 
     @PostMapping
-    public ResponseEntity<Tweet> createTweet(@Valid @RequestBody TweetRequest tweetRequest) {
-        Tweet tweet = tweetService.createTweet(tweetRequest);
+    public ResponseEntity<Tweet> createTweet(@Valid @RequestBody TweetRequest tweetRequest,
+                                             @AuthenticationPrincipal User user) {
+        Tweet tweet = tweetService.createTweet(tweetRequest, user);
         return ResponseEntity.status(201).body(tweet);
     }
 
@@ -48,6 +49,7 @@ public class TweetController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("@tweetSecurity.isOwner(#id, authentication.name)")
     public ResponseEntity<Tweet> updateTweet(@PathVariable Integer id,
                                              @Valid @RequestBody TweetUpdateRequest updateRequest) {
         Tweet updatedTweet = tweetService.updateTweet(id, updateRequest);

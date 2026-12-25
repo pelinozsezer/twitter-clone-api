@@ -5,6 +5,7 @@ import com.workintech.twitter_clone_api.dto.RegisterRequest;
 import com.workintech.twitter_clone_api.entity.User;
 import com.workintech.twitter_clone_api.service.JwtService;
 import com.workintech.twitter_clone_api.service.impl.AuthenticationServiceImpl;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class AuthController {
     private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<User> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<User> register(@Valid @RequestBody RegisterRequest request) {
         User user = authService.register(request.getUsername(), request.getEmail(), request.getPassword());
         return new ResponseEntity<>(user, HttpStatus.CREATED);
     }

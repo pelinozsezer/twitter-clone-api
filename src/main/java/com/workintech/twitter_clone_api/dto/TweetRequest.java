@@ -1,7 +1,6 @@
 package com.workintech.twitter_clone_api.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -12,6 +11,4 @@ public class TweetRequest {
     @Size(max = 240)
     private String content;
 
-    @NotNull
-    private Integer userId;  // Tweet owner
 }
