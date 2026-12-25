@@ -45,7 +45,7 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        return email; // authentication.name artık email olur
+        return email; // authentication.name is now the email
     }
 
     // UserDetails interface methods
