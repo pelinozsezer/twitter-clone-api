@@ -1,0 +1,8 @@
+target/
+.git/
+.vscode/
+# Local secrets must never end up in the image
+application-local.properties
+.env
+.env.*
+.neon

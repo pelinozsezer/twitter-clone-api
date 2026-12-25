@@ -1,2 +1,5 @@
 target/
 application-local.properties
+.env
+.env.*
+.neon
