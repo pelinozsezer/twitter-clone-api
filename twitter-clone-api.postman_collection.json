@@ -363,7 +363,7 @@
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/tweet[POST]](http://localhost:3000/tweet[POST]) => Tweet oluşturma ve veritabanına kaydetme. Tweet'in hangi kullanıcıya ait olduğu mutlaka tutulmalıdır. Anonym tweetler olmamalıdır.\n    \n2. [http://localhost:3000/tweet/findByUserId[GET]](http://localhost:3000/tweet/findByUserId[GET]) => Bir kullanıcının tüm tweetlerini getirmelidir.\n    \n3. [http://localhost:3000/tweet/findById[GET]](http://localhost:3000/tweet/findById[GET]) => Bir tweet için tüm bilgilerini getirmelidir.\n    \n4. [http://localhost:3000/tweet/:id[PUT]](http://localhost:3000/tweet/:id[PUT]) => Bir tweet üzerinde değiştirelecek kısımları update etmek için kullanılmalıdır.\n    \n5. [http://localhost:3000/tweet/:id[DELETE]](http://localhost:3000/tweet/:id[DELETE]) => Id bilgisi verilen tweeti silmek için kullanılır.(Sadece tweet sahibi ilgili tweeti silebilimelidir.)"
+			"description": "1. `POST /tweet`: Create a tweet and save it. Every tweet belongs to a user.\n2. `GET /tweet/findByUserId/{userId}`: Get all tweets of a user.\n3. `GET /tweet/findById/{id}`: Get the details of a tweet.\n4. `PATCH /tweet/{id}`: Update your tweet.\n5. `DELETE /tweet/{id}`: Delete your tweet."
 		},
 		{
 			"name": "MEDIUM",
@@ -552,7 +552,7 @@
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/comment/[POST]](http://localhost:3000/comment/[POST]) => Bir tweete bir kullanıcı tarafından yorum yazılmasını sağlar.\n    \n2. [http://localhost:3000/comment/:id[PUT]](http://localhost:3000/comment/:id[PUT]) => Bir tweete bir kullanıcı tarafından yapılan yorumun update edilmesine olanak sağlar.\n    \n3. [http://localhost:3000/comment/:id[DELETE]](http://localhost:3000/comment/:id[DELETE]) => Bir tweete bir kullanıcı tarafından yapılan yorumun silinmesini sağlar(Sadece tweet sahibi veya yorum sahibi ilgili yorumu silebilmelidir).\n    \n4. [http://localhost:3000/like/[POST]](http://localhost:3000/like/[POST]) => Bir tweete bir kullanıcı tarafından like atılmasını sağlar.\n    \n5. [http://localhost:3000/dislike/[POST]](http://localhost:3000/dislike/[POST]) => Bir tweete bir kullanıcı tarafından like atıldıysa bunun silinmesini sağlar."
+			"description": "1. `POST /comment`: Comment on a tweet.\n2. `PUT /comment/{id}`: Update your comment.\n3. `DELETE /comment/{id}`: Delete a comment (comment or tweet owner).\n4. `POST /like`: Like a tweet.\n5. `POST /dislike`: Remove your like."
 		},
 		{
 			"name": "HARD",
@@ -626,7 +626,7 @@
 					"response": []
 				}
 			],
-			"description": "1. [http://localhost:3000/retweet/[POST]](http://localhost:3000/retweet/[POST]) => Bir tweetin bir kullanıcı tarafından retweet edilmesini sağlar.(Twitter üzerinden retweet özelliğini test ediniz.)\n    \n2. [http://localhost:3000/retweet/:id[DELETE]](http://localhost:3000/retweet/:id[DELETE]) => Retweet edilmiş bir tweetin silinmesi sağlanmalıdır."
+			"description": "1. `POST /retweet`: Retweet a tweet.\n2. `DELETE /retweet/{id}`: Remove your retweet."
 		}
 	]
 }
