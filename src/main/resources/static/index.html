@@ -5,11 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Twitter Clone</title>
     <style>
-        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 16px; }
-        input, textarea, button { font: inherit; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
-        input, textarea { width: 100%; }
-        li { margin-bottom: 8px; overflow-wrap: anywhere; }
-        li button { margin-left: 8px; padding: 2px 8px; }
+        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px 16px;
+               color: #1f2937; background: linear-gradient(160deg, #e0f2fe, #f5f3ff) fixed; min-height: 100vh;
+               box-sizing: border-box; }
+        h1 { text-align: center; color: #2563eb; margin-top: 0; }
+        h2 { margin-top: 0; font-size: 1.1rem; }
+        form, li, .bar { background: white; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+                         box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1); }
+        input, textarea, button { font: inherit; box-sizing: border-box; }
+        input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #dbe3f0;
+                          border-radius: 10px; }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: transparent; }
+        button { padding: 8px 20px; border: 0; border-radius: 999px; cursor: pointer; color: white;
+                 background: linear-gradient(90deg, #2563eb, #7c3aed); }
+        button:hover { filter: brightness(1.1); }
+        .bar, li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        ul { list-style: none; padding: 0; }
+        li { overflow-wrap: anywhere; border-left: 4px solid #7c3aed; }
+        li span { min-width: 0; white-space: pre-wrap; }
+        button.light { padding: 4px 14px; color: #4b5563; background: #eef2ff; }
+        button.danger { padding: 4px 14px; color: #be123c; background: #ffe4e6; }
+        #message { text-align: center; color: #be123c; }
     </style>
 </head>
 <body>
@@ -33,7 +50,7 @@
 </div>
 
 <div id="app" hidden>
-    <p><span id="email"></span> <button id="logout">Logout</button></p>
+    <div class="bar"><strong id="email"></strong> <button id="logout" class="light">Logout</button></div>
     <form id="tweetForm">
         <textarea name="content" maxlength="240" placeholder="What's happening?" required></textarea>
         <button>Tweet</button>
@@ -80,11 +97,14 @@
             const item = document.createElement('li');
             const button = document.createElement('button');
             button.textContent = 'Delete';
+            button.className = 'danger';
+            const content = document.createElement('span');
+            content.textContent = tweet.content;
             button.onclick = () => run(async () => {
                 await api('/tweet/' + tweet.id, 'DELETE');
                 await loadTweets();
             });
-            item.append(tweet.content, button); // append() adds text safely (no HTML injection)
+            item.append(content, button); // textContent adds text safely (no HTML injection)
             return item;
         }));
     }
