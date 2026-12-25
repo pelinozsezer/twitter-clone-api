@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Twitter Clone</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 16px; }
+        input, textarea, button { font: inherit; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
+        input, textarea { width: 100%; }
+        li { margin-bottom: 8px; overflow-wrap: anywhere; }
+        li button { margin-left: 8px; padding: 2px 8px; }
+    </style>
+</head>
+<body>
+<h1>Twitter Clone</h1>
+<p id="message"></p>
+
+<div id="auth">
+    <form id="loginForm">
+        <h2>Login</h2>
+        <input name="username" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Login</button>
+    </form>
+    <form id="registerForm">
+        <h2>Register</h2>
+        <input name="username" placeholder="Username" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Register</button>
+    </form>
+</div>
+
+<div id="app" hidden>
+    <p><span id="email"></span> <button id="logout">Logout</button></p>
+    <form id="tweetForm">
+        <textarea name="content" maxlength="240" placeholder="What's happening?" required></textarea>
+        <button>Tweet</button>
+    </form>
+    <ul id="tweets"></ul>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let user;
+
+    async function api(path, method = 'GET', body) {
+        const headers = {'Content-Type': 'application/json'};
+        const token = localStorage.getItem('token');
+        if (token) headers.Authorization = 'Bearer ' + token;
+
+        const response = await fetch(path, {method, headers, body: body && JSON.stringify(body)});
+        const text = await response.text();
+        if (!response.ok) {
+            // Expired or invalid token: go back to the login screen
+            if (response.status === 401 && token) logout();
+            throw new Error(text || 'Request failed: ' + response.status);
+        }
+        return text;
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        $('auth').hidden = false;
+        $('app').hidden = true;
+    }
+
+    async function showApp() {
+        user = JSON.parse(await api('/me'));
+        $('email').textContent = user.email;
+        $('auth').hidden = true;
+        $('app').hidden = false;
+        await loadTweets();
+    }
+
+    async function loadTweets() {
+        const tweets = JSON.parse(await api('/tweet/findByUserId/' + user.id));
+        $('tweets').replaceChildren(...tweets.reverse().map(tweet => {
+            const item = document.createElement('li');
+            const button = document.createElement('button');
+            button.textContent = 'Delete';
+            button.onclick = () => run(async () => {
+                await api('/tweet/' + tweet.id, 'DELETE');
+                await loadTweets();
+            });
+            item.append(tweet.content, button); // append() adds text safely (no HTML injection)
+            return item;
+        }));
+    }
+
+    async function run(action) {
+        $('message').textContent = '';
+        try {
+            await action();
+        } catch (error) {
+            $('message').textContent = error.message;
+        }
+    }
+
+    function onSubmit(formId, action) {
+        $(formId).onsubmit = event => {
+            event.preventDefault();
+            const form = event.target;
+            run(async () => {
+                await action(Object.fromEntries(new FormData(form)));
+                form.reset();
+            });
+        };
+    }
+
+    onSubmit('loginForm', async data => {
+        localStorage.setItem('token', await api('/login', 'POST', data));
+        await showApp();
+    });
+
+    onSubmit('registerForm', async data => {
+        await api('/register', 'POST', data);
+        $('message').textContent = 'Registered. You can log in now.';
+    });
+
+    onSubmit('tweetForm', async data => {
+        await api('/tweet', 'POST', {content: data.content, userId: user.id});
+        await loadTweets();
+    });
+
+    $('logout').onclick = logout;
+
+    if (localStorage.getItem('token')) run(showApp);
+</script>
+</body>
+</html>
